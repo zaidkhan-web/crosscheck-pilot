@@ -1,0 +1,41 @@
+{
+  "id": "rallly-3449",
+  "repo": "rallly",
+  "pr": "3449",
+  "base": "5db2724d8589eaeef1a7c0f2bfdcb5742f77187c",
+  "ref": "8618b0f405130dfb1a35f54e9eeffa9e53634fd5",
+  "date": "2026-10-05",
+  "request": "✨ Ask for a G2 review after a host's second finalized poll",
+  "request_source": "commits",
+  "files": [
+    "apps/web/src/features/poll/components/finalize-poll-dialog.tsx",
+    "apps/web/src/features/review-request/components/review-request-card.tsx",
+    "apps/web/src/lib/feature-flags/config.ts",
+    "apps/web/src/lib/feature-flags/types.ts",
+    "apps/web/src/trpc/routers/polls.ts",
+    "packages/database/prisma/migrations/20261005120000_add_user_review_requested_at/migration.sql",
+    "packages/database/prisma/models/user.prisma"
+  ],
+  "new_files": [
+    "apps/web/src/features/review-request/components/review-request-card.tsx",
+    "packages/database/prisma/migrations/20261005120000_add_user_review_requested_at/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "ui": [
+      "apps/web/src/features/poll/components/finalize-poll-dialog.tsx",
+      "apps/web/src/features/review-request/components/review-request-card.tsx"
+    ],
+    "shared": [
+      "apps/web/src/lib/feature-flags/config.ts",
+      "apps/web/src/lib/feature-flags/types.ts"
+    ],
+    "api": [
+      "apps/web/src/trpc/routers/polls.ts"
+    ],
+    "schema": [
+      "packages/database/prisma/migrations/20261005120000_add_user_review_requested_at/migration.sql",
+      "packages/database/prisma/models/user.prisma"
+    ]
+  }
+}

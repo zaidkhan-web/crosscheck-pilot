@@ -1,0 +1,45 @@
+{
+  "id": "rallly-2797",
+  "repo": "rallly",
+  "pr": "2797",
+  "base": "6d6d65b8af9b243fbad20c14cb92f44823459ead",
+  "ref": "3e715874ce3da1c25e031978c3d6ceea6c3454f7",
+  "date": "2026-08-04",
+  "request": "✨ Offer attribution removal as a Pro feature",
+  "request_source": "commits",
+  "files": [
+    "apps/landing/src/app/[locale]/(main)/pricing/pricing-table.tsx",
+    "apps/web/src/app/[locale]/(space)/settings/general/components/custom-branding-section.tsx",
+    "apps/web/src/app/[locale]/(space)/settings/general/components/remove-attribution-setting.tsx",
+    "apps/web/src/features/billing/components/pay-wall-dialog.tsx",
+    "apps/web/src/features/poll/components/poll-footer.tsx",
+    "apps/web/src/features/space/actions.ts",
+    "apps/web/src/trpc/routers/polls.ts",
+    "apps/web/src/trpc/routers/polls/participants.ts",
+    "packages/database/prisma/migrations/20260731000000_add_space_hide_attribution/migration.sql",
+    "packages/database/prisma/models/space.prisma"
+  ],
+  "new_files": [
+    "apps/web/src/app/[locale]/(space)/settings/general/components/remove-attribution-setting.tsx",
+    "packages/database/prisma/migrations/20260731000000_add_space_hide_attribution/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "ui": [
+      "apps/landing/src/app/[locale]/(main)/pricing/pricing-table.tsx",
+      "apps/web/src/app/[locale]/(space)/settings/general/components/custom-branding-section.tsx",
+      "apps/web/src/app/[locale]/(space)/settings/general/components/remove-attribution-setting.tsx",
+      "apps/web/src/features/billing/components/pay-wall-dialog.tsx",
+      "apps/web/src/features/poll/components/poll-footer.tsx"
+    ],
+    "api": [
+      "apps/web/src/features/space/actions.ts",
+      "apps/web/src/trpc/routers/polls.ts",
+      "apps/web/src/trpc/routers/polls/participants.ts"
+    ],
+    "schema": [
+      "packages/database/prisma/migrations/20260731000000_add_space_hide_attribution/migration.sql",
+      "packages/database/prisma/models/space.prisma"
+    ]
+  }
+}

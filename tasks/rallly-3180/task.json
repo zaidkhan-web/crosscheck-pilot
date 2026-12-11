@@ -1,0 +1,30 @@
+{
+  "id": "rallly-3180",
+  "repo": "rallly",
+  "pr": "3180",
+  "base": "e04ae89c2c2af437e33b1e1aaef54c0f61d239d8",
+  "ref": "f58b281b3d73504312eed1308b682f64b289aef0",
+  "date": "2026-09-04",
+  "request": "✨ Let hosts remove a pending invite from the Share dialog",
+  "request_source": "commits",
+  "files": [
+    "apps/web/src/features/poll/components/invite-by-email.tsx",
+    "apps/web/src/features/poll/components/invitee-list.tsx",
+    "apps/web/src/features/poll/invite/actions.ts",
+    "packages/database/prisma/models/poll.prisma"
+  ],
+  "new_files": [],
+  "deleted_files": [],
+  "layers": {
+    "ui": [
+      "apps/web/src/features/poll/components/invite-by-email.tsx",
+      "apps/web/src/features/poll/components/invitee-list.tsx"
+    ],
+    "api": [
+      "apps/web/src/features/poll/invite/actions.ts"
+    ],
+    "schema": [
+      "packages/database/prisma/models/poll.prisma"
+    ]
+  }
+}

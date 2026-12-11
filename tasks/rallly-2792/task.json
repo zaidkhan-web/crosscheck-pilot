@@ -1,0 +1,36 @@
+{
+  "id": "rallly-2792",
+  "repo": "rallly",
+  "pr": "2792",
+  "base": "e1b1ef5d256fb3c76d4317ba1d642a41e5c3db9c",
+  "ref": "8f52a426ee77c6d7815e3c7183cb93fec78dce74",
+  "date": "2026-07-30",
+  "request": "✨ Disable comments by default for new polls",
+  "request_source": "commits",
+  "files": [
+    "apps/web/src/app/api/private/[...route]/route.ts",
+    "apps/web/src/app/api/private/schemas.ts",
+    "apps/web/src/features/poll/components/create-poll.tsx",
+    "apps/web/src/features/poll/components/forms/poll-settings.tsx",
+    "packages/database/prisma/migrations/20260730120000_default_disable_comments_to_true/migration.sql",
+    "packages/database/prisma/models/poll.prisma"
+  ],
+  "new_files": [
+    "packages/database/prisma/migrations/20260730120000_default_disable_comments_to_true/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "api": [
+      "apps/web/src/app/api/private/[...route]/route.ts",
+      "apps/web/src/app/api/private/schemas.ts"
+    ],
+    "ui": [
+      "apps/web/src/features/poll/components/create-poll.tsx",
+      "apps/web/src/features/poll/components/forms/poll-settings.tsx"
+    ],
+    "schema": [
+      "packages/database/prisma/migrations/20260730120000_default_disable_comments_to_true/migration.sql",
+      "packages/database/prisma/models/poll.prisma"
+    ]
+  }
+}

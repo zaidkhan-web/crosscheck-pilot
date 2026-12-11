@@ -1,0 +1,54 @@
+{
+  "id": "papermark-1754",
+  "repo": "papermark",
+  "pr": "1754",
+  "base": "89f3b75cea3c189f1d3125034c69c0fc00491320",
+  "ref": "da445d7d2e76a1ec35cde66a8e0ab5ca1c1059d5",
+  "date": "2025-07-15",
+  "request": "feat: add block list\nfeat: Added global email block list for teams",
+  "request_source": "commits",
+  "files": [
+    "app/api/views-dataroom/route.ts",
+    "app/api/views/route.ts",
+    "components/settings/global-block-list-form.tsx",
+    "lib/utils/email-domain.ts",
+    "lib/utils/global-block-list.ts",
+    "pages/api/links/[id]/documents/[documentId].ts",
+    "pages/api/links/[id]/index.ts",
+    "pages/api/links/domains/[...domainSlug].ts",
+    "pages/api/teams/[teamId]/global-block-list.ts",
+    "pages/settings/general.tsx",
+    "prisma/migrations/20250715042921_add_global_block_list_to_team/migration.sql",
+    "prisma/schema/schema.prisma"
+  ],
+  "new_files": [
+    "components/settings/global-block-list-form.tsx",
+    "lib/utils/email-domain.ts",
+    "lib/utils/global-block-list.ts",
+    "pages/api/teams/[teamId]/global-block-list.ts",
+    "prisma/migrations/20250715042921_add_global_block_list_to_team/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "api": [
+      "app/api/views-dataroom/route.ts",
+      "app/api/views/route.ts",
+      "pages/api/links/[id]/documents/[documentId].ts",
+      "pages/api/links/[id]/index.ts",
+      "pages/api/links/domains/[...domainSlug].ts",
+      "pages/api/teams/[teamId]/global-block-list.ts"
+    ],
+    "ui": [
+      "components/settings/global-block-list-form.tsx",
+      "pages/settings/general.tsx"
+    ],
+    "shared": [
+      "lib/utils/email-domain.ts",
+      "lib/utils/global-block-list.ts"
+    ],
+    "schema": [
+      "prisma/migrations/20250715042921_add_global_block_list_to_team/migration.sql",
+      "prisma/schema/schema.prisma"
+    ]
+  }
+}

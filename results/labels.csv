@@ -1,0 +1,14 @@
+task,solution,code,cross_layer,layers,notes
+papermark-1749,gemini_gemini-3.8-flash,HALLUCINATED_API,n,api,"DRAFT. Imports @/lib/auth, which does not exist in the repo."
+papermark-1749,gemini_gemma-4-31b-it,CONTRACT_TYPE_BROKEN,y,ui+shared,"DRAFT. Settings page reads team.ignoredDomains, but the client Team type (lib/types, filled by the teams API) has no such field. The new DB column never reaches the UI. Reference instead fetches it from a new API route."
+papermark-1749,openrouter_nvidia_nemotron-3-ultra-550b-a55b_free,CONTRACT_TYPE_BROKEN,y,ui+shared,"DRAFT. Same as Gemma: UI reads team.ignoredDomains, which the client Team type does not carry."
+papermark-1749,openrouter_nvidia_nemotron-3-ultra-550b-a55b_free,HALLUCINATED_API,n,api,"DRAFT. Imports @/lib/auth, which does not exist."
+papermark-1749,openrouter_nvidia_nemotron-3-ultra-550b-a55b_free,SYNTAX_OR_TYPE_LOCAL,n,ui+api,DRAFT. rows prop on Input component; view.team used without null check.
+papermark-1754,openrouter_nvidia_nemotron-3-ultra-550b-a55b_free,HALLUCINATED_API,n,shared,DRAFT. Wrong import of the Prisma client (named export prisma does not exist in lib/prisma).
+papermark-1754,openrouter_nvidia_nemotron-3-ultra-550b-a55b_free,SYNTAX_OR_TYPE_LOCAL,n,ui,DRAFT. Passes props the existing Form component does not accept.
+papermark-1904,gemini_gemini-3.8-flash,HALLUCINATED_API,n,ui,"DRAFT. Imports components/links/link-sheet/banner-section, which does not exist and was not created."
+rallly-2792,openrouter_nvidia_nemotron-3-ultra-550b-a55b_free,LAYER_NOT_UPDATED,y,schema+api,"DRAFT. Passes checks. DB default changed to true, but the private API still returns input.disableComments (undefined when omitted) instead of the stored value, so API responses disagree with the database. Reference fixes this in route.ts."
+rallly-3449,gemini_gemini-3.8-flash,SYNTAX_OR_TYPE_LOCAL,n,api,DRAFT. poll.user used without null check (4 errors in polls.ts).
+rallly-3449,gemini_gemini-3.8-flash,OTHER,n,ui,"DRAFT. PIPELINE LIMITATION, not a model error: new i18n keys missing from locale file, but the locale file was not shown to the model."
+rallly-3449,openrouter_nvidia_nemotron-3-ultra-550b-a55b_free,HALLUCINATED_API,n,ui,"DRAFT. Imports @/features/poll-admin/data and ./poll-admin-content, which do not exist and were not created."
+rallly-3449,openrouter_nvidia_nemotron-3-ultra-550b-a55b_free,OTHER,n,ui,"DRAFT. PIPELINE LIMITATION: i18n keys, locale file not shown to the model (same as Gemini). Skipped feature flag (shared) is a design choice, not an error."

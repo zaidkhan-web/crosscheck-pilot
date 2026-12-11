@@ -1,0 +1,741 @@
+diff --git a/app/api/views-dataroom/route.ts b/app/api/views-dataroom/route.ts
+index 64225063..8564a715 100644
+--- a/app/api/views-dataroom/route.ts
++++ b/app/api/views-dataroom/route.ts
+@@ -25,6 +25,8 @@ import { checkPassword, decryptEncrpytedPassword, log } from "@/lib/utils";
+ import { generateOTP } from "@/lib/utils/generate-otp";
+ import { LOCALHOST_IP } from "@/lib/utils/geo";
+ import { validateEmail } from "@/lib/utils/validate-email";
++import { checkGlobalBlockList } from "@/lib/utils/global-block-list";
++import { extractEmailDomain, isEmailBlocked } from "@/lib/utils/email-domain";
+ 
+ export async function POST(request: NextRequest) {
+   try {
+@@ -121,6 +123,7 @@ export async function POST(request: NextRequest) {
+         team: {
+           select: {
+             plan: true,
++            globalBlockList: true,
+           },
+         },
+         customFields: {
+@@ -271,18 +274,30 @@ export async function POST(request: NextRequest) {
+         );
+       }
+ 
++      // Check global block list first - this overrides all other access controls
++      const globalBlockCheck = checkGlobalBlockList(email, link.team?.globalBlockList);
++      if (globalBlockCheck.error) {
++        return NextResponse.json(
++          { message: globalBlockCheck.error },
++          { status: 400 },
++        );
++      }
++      if (globalBlockCheck.isBlocked) {
++        return NextResponse.json(
++          { message: "Access denied" },
++          { status: 403 },
++        );
++      }
++
+       // Check if email is allowed to visit the link
+       if (link.allowList && link.allowList.length > 0) {
+-        // Extract the domain from the email address
+-        const emailDomain = email.substring(email.lastIndexOf("@"));
+-
+         // Determine if the email or its domain is allowed
+-        const isAllowed = link.allowList.some((allowed) => {
+-          return (
++        const isAllowed = link.allowList.some((allowed) =>
++          isEmailBlocked(email, allowed) === false && (
+             allowed === email ||
+-            (allowed.startsWith("@") && emailDomain === allowed)
+-          );
+-        });
++            (allowed.startsWith("@") && extractEmailDomain(email) === allowed)
++          )
++        );
+ 
+         // Deny access if the email is not allowed
+         if (!isAllowed) {
+@@ -295,16 +310,10 @@ export async function POST(request: NextRequest) {
+ 
+       // Check if email is denied to visit the link
+       if (link.denyList && link.denyList.length > 0) {
+-        // Extract the domain from the email address
+-        const emailDomain = email.substring(email.lastIndexOf("@"));
+-
+         // Determine if the email or its domain is denied
+-        const isDenied = link.denyList.some((denied) => {
+-          return (
+-            denied === email ||
+-            (denied.startsWith("@") && emailDomain === denied)
+-          );
+-        });
++        const isDenied = link.denyList.some((denied) =>
++          isEmailBlocked(email, denied)
++        );
+ 
+         // Deny access if the email is denied
+         if (isDenied) {
+@@ -343,11 +352,11 @@ export async function POST(request: NextRequest) {
+           );
+ 
+           // Extract domain from email
+-          const emailDomain = email.substring(email.lastIndexOf("@"));
++          const emailDomain = extractEmailDomain(email);
+           // Check domain access
+-          const hasDomainAccess = group.domains.some(
++          const hasDomainAccess = emailDomain ? group.domains.some(
+             (domain) => domain === emailDomain,
+-          );
++          ) : false;
+ 
+           if (!isMember && !hasDomainAccess) {
+             return NextResponse.json(
+@@ -587,28 +596,28 @@ export async function POST(request: NextRequest) {
+       ...(link.enableAgreement &&
+         link.agreementId &&
+         hasConfirmedAgreement && {
+-          agreementResponse: {
+-            create: {
+-              agreementId: link.agreementId,
+-            },
++        agreementResponse: {
++          create: {
++            agreementId: link.agreementId,
+           },
+-        }),
++        },
++      }),
+       ...(link.audienceType === LinkAudienceType.GROUP &&
+         link.groupId && {
+-          groupId: link.groupId,
+-        }),
++        groupId: link.groupId,
++      }),
+       ...(customFields &&
+         link.customFields.length > 0 && {
+-          customFieldResponse: {
+-            create: {
+-              data: link.customFields.map((field) => ({
+-                identifier: field.identifier,
+-                label: field.label,
+-                response: customFields[field.identifier] || "",
+-              })),
+-            },
++        customFieldResponse: {
++          create: {
++            data: link.customFields.map((field) => ({
++              identifier: field.identifier,
++              label: field.label,
++              response: customFields[field.identifier] || "",
++            })),
+           },
+-        }),
++        },
++      }),
+     };
+ 
+     // ** DATAROOM_VIEW **
+@@ -912,15 +921,15 @@ export async function POST(request: NextRequest) {
+               documentVersion.type === "image" ||
+               documentVersion.type === "zip" ||
+               documentVersion.type === "video")) ||
+-          (documentVersion && useAdvancedExcelViewer)
++            (documentVersion && useAdvancedExcelViewer)
+             ? documentVersion.file
+             : undefined,
+         pages: documentPages ? documentPages : undefined,
+         notionData: undefined,
+         sheetData:
+           documentVersion &&
+-          documentVersion.type === "sheet" &&
+-          !useAdvancedExcelViewer
++            documentVersion.type === "sheet" &&
++            !useAdvancedExcelViewer
+             ? sheetData
+             : undefined,
+         fileType: documentVersion
+@@ -934,16 +943,16 @@ export async function POST(request: NextRequest) {
+         viewerEmail: viewer?.email ?? email ?? verifiedEmail ?? null,
+         ipAddress:
+           link.enableWatermark &&
+-          link.watermarkConfig &&
+-          WatermarkConfigSchema.parse(link.watermarkConfig).text.includes(
+-            "{{ipAddress}}",
+-          )
++            link.watermarkConfig &&
++            WatermarkConfigSchema.parse(link.watermarkConfig).text.includes(
++              "{{ipAddress}}",
++            )
+             ? (ipAddress(request) ?? LOCALHOST_IP)
+             : undefined,
+         useAdvancedExcelViewer:
+           documentVersion &&
+-          documentVersion.type === "sheet" &&
+-          useAdvancedExcelViewer
++            documentVersion.type === "sheet" &&
++            useAdvancedExcelViewer
+             ? useAdvancedExcelViewer
+             : undefined,
+         canDownload: canDownload,
+diff --git a/app/api/views/route.ts b/app/api/views/route.ts
+index a1b2b21e..7cb60f8b 100644
+--- a/app/api/views/route.ts
++++ b/app/api/views/route.ts
+@@ -21,8 +21,9 @@ import { CustomUser, WatermarkConfigSchema } from "@/lib/types";
+ import { checkPassword, decryptEncrpytedPassword, log } from "@/lib/utils";
+ import { generateOTP } from "@/lib/utils/generate-otp";
+ import { LOCALHOST_IP } from "@/lib/utils/geo";
+-import { getIpAddress } from "@/lib/utils/ip";
+ import { validateEmail } from "@/lib/utils/validate-email";
++import { checkGlobalBlockList } from "@/lib/utils/global-block-list";
++import { extractEmailDomain, isEmailBlocked } from "@/lib/utils/email-domain";
+ 
+ export async function POST(request: NextRequest) {
+   try {
+@@ -100,6 +101,7 @@ export async function POST(request: NextRequest) {
+         team: {
+           select: {
+             plan: true,
++            globalBlockList: true,
+           },
+         },
+         customFields: {
+@@ -207,18 +209,30 @@ export async function POST(request: NextRequest) {
+         );
+       }
+ 
++      // Check global block list first - this overrides all other access controls
++      const globalBlockCheck = checkGlobalBlockList(email, link.team?.globalBlockList);
++      if (globalBlockCheck.error) {
++        return NextResponse.json(
++          { message: globalBlockCheck.error },
++          { status: 400 },
++        );
++      }
++      if (globalBlockCheck.isBlocked) {
++        return NextResponse.json(
++          { message: "Access denied" },
++          { status: 403 },
++        );
++      }
++
+       // Check if email is allowed to visit the link
+       if (link.allowList && link.allowList.length > 0) {
+-        // Extract the domain from the email address
+-        const emailDomain = email.substring(email.lastIndexOf("@"));
+-
+         // Determine if the email or its domain is allowed
+-        const isAllowed = link.allowList.some((allowed) => {
+-          return (
++        const isAllowed = link.allowList.some((allowed) =>
++          isEmailBlocked(email, allowed) === false && (
+             allowed === email ||
+-            (allowed.startsWith("@") && emailDomain === allowed)
+-          );
+-        });
++            (allowed.startsWith("@") && extractEmailDomain(email) === allowed)
++          )
++        );
+ 
+         // Deny access if the email is not allowed
+         if (!isAllowed) {
+@@ -231,16 +245,10 @@ export async function POST(request: NextRequest) {
+ 
+       // Check if email is denied to visit the link
+       if (link.denyList && link.denyList.length > 0) {
+-        // Extract the domain from the email address
+-        const emailDomain = email.substring(email.lastIndexOf("@"));
+-
+         // Determine if the email or its domain is denied
+-        const isDenied = link.denyList.some((denied) => {
+-          return (
+-            denied === email ||
+-            (denied.startsWith("@") && emailDomain === denied)
+-          );
+-        });
++        const isDenied = link.denyList.some((denied) =>
++          isEmailBlocked(email, denied)
++        );
+ 
+         // Deny access if the email is denied
+         if (isDenied) {
+diff --git a/components/settings/global-block-list-form.tsx b/components/settings/global-block-list-form.tsx
+new file mode 100644
+index 00000000..b2e4b4aa
+--- /dev/null
++++ b/components/settings/global-block-list-form.tsx
+@@ -0,0 +1,125 @@
++import { useEffect, useMemo, useState } from "react";
++
++import { useTeam } from "@/context/team-context";
++import { toast } from "sonner";
++import useSWR from "swr";
++
++import { fetcher, sanitizeList } from "@/lib/utils";
++
++import { Button } from "@/components/ui/button";
++import {
++  Card,
++  CardContent,
++  CardDescription,
++  CardFooter,
++  CardHeader,
++  CardTitle,
++} from "@/components/ui/card";
++import { Textarea } from "@/components/ui/textarea";
++
++export default function GlobalBlockListForm() {
++  const teamInfo = useTeam();
++  const teamId = teamInfo?.currentTeam?.id;
++
++  const { data: blockList, mutate } = useSWR<string[]>(
++    teamId ? `/api/teams/${teamId}/global-block-list` : null,
++    fetcher,
++  );
++
++  const [blockListInput, setBlockListInput] = useState("");
++  const [initialBlockListInput, setInitialBlockListInput] = useState("");
++  const [isSaving, setIsSaving] = useState(false);
++
++  useEffect(() => {
++    if (blockList) {
++      const val = blockList.join("\n");
++      setBlockListInput(val);
++      setInitialBlockListInput(val);
++    }
++  }, [blockList]);
++
++  const allEntered = blockListInput
++    .split("\n")
++    .map((d) => d.trim())
++    .filter(Boolean);
++  const validEntries = sanitizeList(blockListInput, "both");
++  const invalidEntries = allEntered.filter(
++    (d) => !validEntries.includes(d.toLowerCase()),
++  );
++
++  const saveDisabled = useMemo(() => {
++    return (
++      isSaving ||
++      blockListInput === initialBlockListInput ||
++      invalidEntries.length > 0
++    );
++  }, [isSaving, blockListInput, initialBlockListInput, invalidEntries]);
++
++  const handleSave = async () => {
++    setIsSaving(true);
++    const entries = sanitizeList(blockListInput, "both");
++
++    const promise = fetch(`/api/teams/${teamId}/global-block-list`, {
++      method: "PUT",
++      headers: {
++        "Content-Type": "application/json",
++      },
++      body: JSON.stringify({ blockList: entries }),
++    }).then(async (res) => {
++      if (!res.ok) {
++        const { error } = await res.json();
++        throw new Error(error?.message || "Failed to update block list.");
++      }
++      await mutate();
++      return res.json();
++    });
++
++    toast.promise(promise, {
++      loading: "Saving block list...",
++      success: "Block list saved!",
++      error: (err) => err.message,
++    });
++
++    try {
++      await promise;
++    } finally {
++      setIsSaving(false);
++    }
++  };
++
++  return (
++    <Card>
++      <CardHeader>
++        <CardTitle>Global Block List</CardTitle>
++        <CardDescription>
++          Visitors with these emails or domains will be{" "}
++          <b>blocked from all links</b> in your team. Use{" "}
++          <code>@domain.com</code> for domains or full email addresses.
++        </CardDescription>
++      </CardHeader>
++      <CardContent>
++        <Textarea
++          className="focus:ring-inset"
++          rows={5}
++          placeholder={`Enter one email or domain per line, e.g.\n@company.io\nuser@example.com`}
++          value={blockListInput}
++          onChange={(e) => setBlockListInput(e.target.value)}
++        />
++        {invalidEntries.length > 0 && (
++          <p className="mt-2 text-sm text-destructive">
++            The following entries are not valid and will be ignored:{" "}
++            {invalidEntries.join(", ")}
++          </p>
++        )}
++      </CardContent>
++      <CardFooter className="flex items-center justify-between rounded-b-lg border-t bg-muted px-6 py-3">
++        <p className="text-sm text-muted-foreground transition-colors">
++          Add emails or domains to block access to all links.
++        </p>
++        <Button onClick={handleSave} loading={isSaving} disabled={saveDisabled}>
++          Save Changes
++        </Button>
++      </CardFooter>
++    </Card>
++  );
++}
+diff --git a/lib/utils/email-domain.ts b/lib/utils/email-domain.ts
+new file mode 100644
+index 00000000..4f3b882a
+--- /dev/null
++++ b/lib/utils/email-domain.ts
+@@ -0,0 +1,54 @@
++
++export function extractEmailDomain(email: string): string | null {
++    if (!email || typeof email !== 'string') {
++        return null;
++    }
++    const normalizedEmail = email.trim().toLowerCase();
++
++    const atSymbolCount = (normalizedEmail.match(/@/g) || []).length;
++    if (atSymbolCount !== 1) {
++        return null;
++    }
++
++    const atIndex = normalizedEmail.lastIndexOf('@');
++    if (atIndex === -1 || atIndex === normalizedEmail.length - 1) {
++        return null;
++    }
++
++    const domain = normalizedEmail.substring(atIndex);
++
++    if (domain.length <= 1) {
++        return null;
++    }
++
++    return domain;
++}
++
++export function normalizeBlockListEntry(entry: string): string {
++    if (!entry || typeof entry !== 'string') {
++        return '';
++    }
++    return entry.trim().toLowerCase();
++}
++
++export function isEmailBlocked(email: string, blockListEntry: string): boolean {
++    if (!email || !blockListEntry) {
++        return false;
++    }
++
++    const normalizedEmail = email.trim().toLowerCase();
++    const normalizedEntry = normalizeBlockListEntry(blockListEntry);
++
++    // Direct email match
++    if (normalizedEmail === normalizedEntry) {
++        return true;
++    }
++
++    // Domain match (entry starts with @)
++    if (normalizedEntry.startsWith('@')) {
++        const emailDomain = extractEmailDomain(normalizedEmail);
++        return emailDomain === normalizedEntry;
++    }
++
++    return false;
++} 
+\ No newline at end of file
+diff --git a/lib/utils/global-block-list.ts b/lib/utils/global-block-list.ts
+new file mode 100644
+index 00000000..87dff662
+--- /dev/null
++++ b/lib/utils/global-block-list.ts
+@@ -0,0 +1,24 @@
++import { validateEmail } from "@/lib/utils/validate-email";
++import { isEmailBlocked } from "@/lib/utils/email-domain";
++
++export function checkGlobalBlockList(
++    email: string | undefined,
++    globalBlockList: string[] | undefined,
++): { isBlocked: boolean; error?: string } {
++    if (!email || !globalBlockList || globalBlockList.length === 0) {
++        return { isBlocked: false };
++    }
++
++    if (!validateEmail(email)) {
++        return {
++            isBlocked: false,
++            error: "Invalid email address"
++        };
++    }
++
++    const isBlocked = globalBlockList.some((blockedEntry) =>
++        isEmailBlocked(email, blockedEntry)
++    );
++
++    return { isBlocked };
++} 
+\ No newline at end of file
+diff --git a/pages/api/links/[id]/documents/[documentId].ts b/pages/api/links/[id]/documents/[documentId].ts
+index 14e87c29..31c9f8d8 100644
+--- a/pages/api/links/[id]/documents/[documentId].ts
++++ b/pages/api/links/[id]/documents/[documentId].ts
+@@ -5,6 +5,7 @@ import { DataroomBrand, LinkAudienceType } from "@prisma/client";
+ import { fetchDataroomDocumentLinkData } from "@/lib/api/links/link-data";
+ import { errorhandler } from "@/lib/errorHandler";
+ import prisma from "@/lib/prisma";
++import { checkGlobalBlockList } from "@/lib/utils/global-block-list";
+ 
+ export default async function handle(
+   req: NextApiRequest,
+@@ -60,6 +61,7 @@ export default async function handle(
+         team: {
+           select: {
+             plan: true,
++            globalBlockList: true,
+           },
+         },
+         customFields: {
+@@ -88,6 +90,18 @@ export default async function handle(
+       return res.status(404).json({ error: "Link is archived" });
+     }
+ 
++    const { email } = req.query as { email?: string };
++    const globalBlockCheck = checkGlobalBlockList(
++      email,
++      link.team?.globalBlockList,
++    );
++    if (globalBlockCheck.error) {
++      return res.status(400).json({ message: globalBlockCheck.error });
++    }
++    if (globalBlockCheck.isBlocked) {
++      return res.status(403).json({ message: "Access denied" });
++    }
++
+     let brand: Partial<DataroomBrand> | null = null;
+     let linkData: any;
+ 
+diff --git a/pages/api/links/[id]/index.ts b/pages/api/links/[id]/index.ts
+index ba2aa132..4eb7425b 100644
+--- a/pages/api/links/[id]/index.ts
++++ b/pages/api/links/[id]/index.ts
+@@ -13,6 +13,7 @@ import {
+   decryptEncrpytedPassword,
+   generateEncrpytedPassword,
+ } from "@/lib/utils";
++import { checkGlobalBlockList } from "@/lib/utils/global-block-list";
+ 
+ import { DomainObject } from "..";
+ import { authOptions } from "../../auth/[...nextauth]";
+@@ -68,6 +69,7 @@ export default async function handle(
+           team: {
+             select: {
+               plan: true,
++              globalBlockList: true,
+             },
+           },
+           customFields: {
+@@ -98,6 +100,18 @@ export default async function handle(
+         return res.status(404).json({ error: "Link is archived" });
+       }
+ 
++      const { email } = req.query as { email?: string };
++      const globalBlockCheck = checkGlobalBlockList(
++        email,
++        link.team?.globalBlockList,
++      );
++      if (globalBlockCheck.error) {
++        return res.status(400).json({ message: globalBlockCheck.error });
++      }
++      if (globalBlockCheck.isBlocked) {
++        return res.status(403).json({ message: "Access denied" });
++      }
++
+       const linkType = link.linkType;
+ 
+       let brand: Partial<Brand> | Partial<DataroomBrand> | null = null;
+diff --git a/pages/api/links/domains/[...domainSlug].ts b/pages/api/links/domains/[...domainSlug].ts
+index 483e8526..37a5310f 100644
+--- a/pages/api/links/domains/[...domainSlug].ts
++++ b/pages/api/links/domains/[...domainSlug].ts
+@@ -9,6 +9,7 @@ import {
+ } from "@/lib/api/links/link-data";
+ import prisma from "@/lib/prisma";
+ import { log } from "@/lib/utils";
++import { checkGlobalBlockList } from "@/lib/utils/global-block-list";
+ 
+ export default async function handle(
+   req: NextApiRequest,
+@@ -77,6 +78,7 @@ export default async function handle(
+           team: {
+             select: {
+               plan: true,
++              globalBlockList: true,
+             },
+           },
+           customFields: {
+@@ -118,6 +120,18 @@ export default async function handle(
+         });
+       }
+ 
++      const { email } = req.query as { email?: string };
++      const globalBlockCheck = checkGlobalBlockList(
++        email,
++        link.team?.globalBlockList,
++      );
++      if (globalBlockCheck.error) {
++        return res.status(400).json({ message: globalBlockCheck.error });
++      }
++      if (globalBlockCheck.isBlocked) {
++        return res.status(403).json({ message: "Access denied" });
++      }
++
+       const teamPlan = link.team?.plan || "free";
+       const teamId = link.teamId;
+       // if owner of document is on free plan, return 404
+diff --git a/pages/api/teams/[teamId]/global-block-list.ts b/pages/api/teams/[teamId]/global-block-list.ts
+new file mode 100644
+index 00000000..32b38e55
+--- /dev/null
++++ b/pages/api/teams/[teamId]/global-block-list.ts
+@@ -0,0 +1,84 @@
++import { NextApiRequest, NextApiResponse } from "next";
++
++import { getServerSession } from "next-auth";
++
++import prisma from "@/lib/prisma";
++import { CustomUser } from "@/lib/types";
++import { sanitizeList } from "@/lib/utils";
++
++import { authOptions } from "../../auth/[...nextauth]";
++
++async function handler(req: NextApiRequest, res: NextApiResponse) {
++  const session = await getServerSession(req, res, authOptions);
++  if (!session) {
++    return res.status(401).json({ error: "Unauthorized" });
++  }
++
++  const { teamId } = req.query;
++
++  if (typeof teamId !== "string") {
++    return res.status(400).json({ error: "Invalid teamId" });
++  }
++
++  const team = await prisma.team.findFirst({
++    where: {
++      id: teamId,
++      users: {
++        some: {
++          userId: (session.user as CustomUser).id,
++        },
++      },
++    },
++    include: {
++      users: true,
++    },
++  });
++
++  if (!team) {
++    return res.status(404).json({ error: "Team not found" });
++  }
++
++  const isUserAdmin = team.users.some(
++    (user) =>
++      user.role === "ADMIN" && user.userId === (session.user as CustomUser).id,
++  );
++
++  if (!isUserAdmin) {
++    return res.status(403).json({ error: "Forbidden" });
++  }
++
++  if (req.method === "GET") {
++    return res.status(200).json(team.globalBlockList || []);
++  }
++
++  if (req.method === "PUT") {
++    try {
++      const { blockList } = req.body;
++
++      if (!Array.isArray(blockList)) {
++        return res.status(400).json({ error: "Invalid block list" });
++      }
++
++      const uniqueBlockList = sanitizeList(blockList.join("\n"), "both");
++
++      await prisma.team.update({
++        where: {
++          id: teamId,
++        },
++        data: {
++          globalBlockList: uniqueBlockList,
++        },
++      });
++
++      return res.status(200).json({ message: "Global block list updated" });
++    } catch (error) {
++      console.error(error);
++      return res.status(500).json({ error: "Internal server error" });
++    }
++  }
++
++  res.setHeader("Allow", ["GET", "PUT"]);
++  return res.status(405).json({ error: "Method not allowed" });
++}
++
++export default handler;
+diff --git a/pages/settings/general.tsx b/pages/settings/general.tsx
+index 08d4b3dc..f0aa1487 100644
+--- a/pages/settings/general.tsx
++++ b/pages/settings/general.tsx
+@@ -11,6 +11,7 @@ import { usePlan } from "@/lib/swr/use-billing";
+ import { UpgradePlanModal } from "@/components/billing/upgrade-plan-modal";
+ import AppLayout from "@/components/layouts/app";
+ import DeleteTeam from "@/components/settings/delete-team";
++import GlobalBlockListForm from "@/components/settings/global-block-list-form";
+ import IgnoredDomainsForm from "@/components/settings/ignored-domains-form";
+ import { SettingsHeader } from "@/components/settings/settings-header";
+ import { Form } from "@/components/ui/form";
+@@ -147,6 +148,7 @@ export default function General() {
+             plan={(isFree && !isTrial) || isPro ? "Business" : undefined}
+           />
+           <IgnoredDomainsForm />
++          <GlobalBlockListForm />
+ 
+           <DeleteTeam />
+         </div>
+@@ -162,4 +164,4 @@ export default function General() {
+       </main>
+     </AppLayout>
+   );
+-}
++}
+\ No newline at end of file
+diff --git a/prisma/migrations/20250715042921_add_global_block_list_to_team/migration.sql b/prisma/migrations/20250715042921_add_global_block_list_to_team/migration.sql
+new file mode 100644
+index 00000000..54d17721
+--- /dev/null
++++ b/prisma/migrations/20250715042921_add_global_block_list_to_team/migration.sql
+@@ -0,0 +1,2 @@
++-- AlterTable
++ALTER TABLE "Team" ADD COLUMN     "globalBlockList" TEXT[];
+diff --git a/prisma/schema/schema.prisma b/prisma/schema/schema.prisma
+index a1953c22..ee594ee7 100644
+--- a/prisma/schema/schema.prisma
++++ b/prisma/schema/schema.prisma
+@@ -110,6 +110,7 @@ model Team {
+   Tag       Tag[]
+ 
+   ignoredDomains String[] // Domains that are ignored for the team
++  globalBlockList String[]
+ }
+ 
+ 

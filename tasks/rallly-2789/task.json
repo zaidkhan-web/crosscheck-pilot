@@ -1,0 +1,47 @@
+{
+  "id": "rallly-2789",
+  "repo": "rallly",
+  "pr": "2789",
+  "base": "4f408b2b251f1f212d9ef39fad9d87e2daaafed8",
+  "ref": "e1b1ef5d256fb3c76d4317ba1d642a41e5c3db9c",
+  "date": "2026-07-30",
+  "request": "✨ Add participant response note, visible to the host only",
+  "request_source": "commits",
+  "files": [
+    "apps/web/src/features/poll/components/desktop-poll.tsx",
+    "apps/web/src/features/poll/components/desktop-poll/participant-row.tsx",
+    "apps/web/src/features/poll/components/mobile-poll.tsx",
+    "apps/web/src/features/poll/components/new-participant-modal.tsx",
+    "apps/web/src/features/poll/components/participant-note.tsx",
+    "apps/web/src/trpc/routers/polls/participants.ts",
+    "apps/web/src/trpc/routers/polls/schema.ts",
+    "packages/database/prisma/migrations/20260730000000_add_participant_note/migration.sql",
+    "packages/database/prisma/models/poll.prisma",
+    "packages/emails/src/send.tsx",
+    "packages/emails/src/templates/new-participant.tsx"
+  ],
+  "new_files": [
+    "apps/web/src/features/poll/components/participant-note.tsx",
+    "packages/database/prisma/migrations/20260730000000_add_participant_note/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "ui": [
+      "apps/web/src/features/poll/components/desktop-poll.tsx",
+      "apps/web/src/features/poll/components/desktop-poll/participant-row.tsx",
+      "apps/web/src/features/poll/components/mobile-poll.tsx",
+      "apps/web/src/features/poll/components/new-participant-modal.tsx",
+      "apps/web/src/features/poll/components/participant-note.tsx",
+      "packages/emails/src/send.tsx",
+      "packages/emails/src/templates/new-participant.tsx"
+    ],
+    "api": [
+      "apps/web/src/trpc/routers/polls/participants.ts",
+      "apps/web/src/trpc/routers/polls/schema.ts"
+    ],
+    "schema": [
+      "packages/database/prisma/migrations/20260730000000_add_participant_note/migration.sql",
+      "packages/database/prisma/models/poll.prisma"
+    ]
+  }
+}

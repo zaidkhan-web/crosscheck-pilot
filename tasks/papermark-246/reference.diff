@@ -1,0 +1,201 @@
+diff --git a/components/links/link-sheet/feedback-section.tsx b/components/links/link-sheet/feedback-section.tsx
+new file mode 100644
+index 00000000..e0874093
+--- /dev/null
++++ b/components/links/link-sheet/feedback-section.tsx
+@@ -0,0 +1,43 @@
++import { Dispatch, SetStateAction, useState, useEffect } from "react";
++import { Switch } from "@/components/ui/switch";
++import { cn } from "@/lib/utils";
++import { DEFAULT_LINK_TYPE } from ".";
++
++export default function FeedbackSection({
++  data,
++  setData,
++}: {
++  data: DEFAULT_LINK_TYPE;
++  setData: Dispatch<SetStateAction<DEFAULT_LINK_TYPE>>;
++}) {
++  const { enableFeedback } = data;
++  const [enabled, setEnabled] = useState<boolean>(true);
++
++  useEffect(() => {
++    setEnabled(enableFeedback);
++  }, [enableFeedback]);
++
++  const handleEnableFeedback = () => {
++    const updatedEnableFeedback = !enabled;
++    setData({ ...data, enableFeedback: updatedEnableFeedback });
++    setEnabled(updatedEnableFeedback);
++  };
++
++  return (
++    <div className="pb-5">
++      <div className="flex items-center justify-between">
++        <div className="flex items-center justify-between space-x-2">
++          <h2
++            className={cn(
++              "text-sm font-medium leading-6",
++              enabled ? "text-foreground" : "text-muted-foreground",
++            )}
++          >
++            Receive feedback from visitors
++          </h2>
++        </div>
++        <Switch checked={enabled} onCheckedChange={handleEnableFeedback} />
++      </div>
++    </div>
++  );
++}
+diff --git a/components/links/link-sheet/index.tsx b/components/links/link-sheet/index.tsx
+index 3199ca6b..65d07ff0 100644
+--- a/components/links/link-sheet/index.tsx
++++ b/components/links/link-sheet/index.tsx
+@@ -25,6 +25,7 @@ import DomainSection from "./domain-section";
+ import AllowDownloadSection from "./allow-download-section";
+ import { useTeam } from "@/context/team-context";
+ import AllowNotificationSection from "./allow-notification";
++import FeedbackSection from "./feedback-section";
+ 
+ export const DEFAULT_LINK_PROPS = {
+   id: null,
+@@ -36,6 +37,7 @@ export const DEFAULT_LINK_PROPS = {
+   emailProtected: true,
+   allowDownload: false,
+   enableNotification: true,
++  enableFeedback: true,
+ };
+ 
+ export type DEFAULT_LINK_TYPE = {
+@@ -48,6 +50,7 @@ export type DEFAULT_LINK_TYPE = {
+   emailProtected: boolean;
+   allowDownload: boolean;
+   enableNotification: boolean;
++  enableFeedback: boolean;
+ };
+ 
+ export default function LinkSheet({
+@@ -137,7 +140,7 @@ export default function LinkSheet({
+     setIsLoading(false);
+   };
+ 
+-  // console.log("current Data", data)
++  // console.log("current Data", data);
+ 
+   return (
+     <Sheet open={isOpen} onOpenChange={(open: boolean) => setIsOpen(open)}>
+@@ -192,6 +195,7 @@ export default function LinkSheet({
+                     <PasswordSection {...{ data, setData }} />
+                     <ExpirationSection {...{ data, setData }} />
+                     <AllowNotificationSection {...{ data, setData }} />
++                    <FeedbackSection {...{ data, setData }} />
+                   </div>
+                 </div>
+               </div>
+diff --git a/components/links/links-table.tsx b/components/links/links-table.tsx
+index 9d5621db..74291bef 100644
+--- a/components/links/links-table.tsx
++++ b/components/links/links-table.tsx
+@@ -68,6 +68,7 @@ export default function LinksTable() {
+       enableNotification: link.enableNotification
+         ? link.enableNotification
+         : false,
++      enableFeedback: link.enableFeedback ? link.enableFeedback : false,
+     });
+     //wait for dropdown to close before opening the link sheet
+     setTimeout(() => {
+diff --git a/components/view/PagesViewer.tsx b/components/view/PagesViewer.tsx
+index d174d94f..6894e1a3 100644
+--- a/components/view/PagesViewer.tsx
++++ b/components/view/PagesViewer.tsx
+@@ -14,6 +14,7 @@ export default function PagesViewer({
+   documentId,
+   viewId,
+   assistantEnabled,
++  feedbackEnabled,
+   versionNumber,
+ }: {
+   pages: { file: string; pageNumber: string }[];
+@@ -21,6 +22,7 @@ export default function PagesViewer({
+   documentId: string;
+   viewId: string;
+   assistantEnabled: boolean;
++  feedbackEnabled: boolean;
+   versionNumber: number;
+ }) {
+   const numPages = pages.length;
+@@ -197,7 +199,9 @@ export default function PagesViewer({
+             <LoadingSpinner className="h-20 w-20 text-foreground" />
+           )}
+         </div>
+-        <Toolbar viewId={viewId} pageNumber={pageNumber} />
++        {feedbackEnabled ? (
++          <Toolbar viewId={viewId} pageNumber={pageNumber} />
++        ) : null}
+       </div>
+     </>
+   );
+diff --git a/components/view/document-view.tsx b/components/view/document-view.tsx
+index bac7e083..64687f3c 100644
+--- a/components/view/document-view.tsx
++++ b/components/view/document-view.tsx
+@@ -143,6 +143,7 @@ export default function DocumentView({
+             linkId={link.id}
+             documentId={document.id}
+             assistantEnabled={document.assistantEnabled}
++            feedbackEnabled={link.enableFeedback!}
+             versionNumber={document.versions[0].versionNumber}
+           />
+         ) : (
+diff --git a/pages/api/links/[id]/index.ts b/pages/api/links/[id]/index.ts
+index 3af5bdc4..5362128b 100644
+--- a/pages/api/links/[id]/index.ts
++++ b/pages/api/links/[id]/index.ts
+@@ -24,6 +24,7 @@ export default async function handle(
+           expiresAt: true,
+           emailProtected: true,
+           allowDownload: true,
++          enableFeedback: true,
+           password: true,
+           isArchived: true,
+           document: {
+@@ -136,6 +137,7 @@ export default async function handle(
+         domainSlug: domain || null,
+         slug: slug || null,
+         enableNotification: linkData.enableNotification,
++        enableFeedback: linkData.enableFeedback,
+       },
+       include: {
+         views: {
+diff --git a/pages/api/links/index.ts b/pages/api/links/index.ts
+index c03d35a7..3999d9aa 100644
+--- a/pages/api/links/index.ts
++++ b/pages/api/links/index.ts
+@@ -99,6 +99,7 @@ export default async function handler(
+           domainSlug: domain || null,
+           slug: slug || null,
+           enableNotification: linkData.enableNotification,
++          enableFeedback: linkData.enableFeedback,
+         },
+       });
+ 
+diff --git a/prisma/migrations/20240110233134_add_disable_feedback/migration.sql b/prisma/migrations/20240110233134_add_disable_feedback/migration.sql
+new file mode 100644
+index 00000000..5e590260
+--- /dev/null
++++ b/prisma/migrations/20240110233134_add_disable_feedback/migration.sql
+@@ -0,0 +1,2 @@
++-- AlterTable
++ALTER TABLE "Link" ADD COLUMN     "enableFeedback" BOOLEAN DEFAULT true;
+diff --git a/prisma/schema.prisma b/prisma/schema.prisma
+index d349dc8c..3963e30d 100644
+--- a/prisma/schema.prisma
++++ b/prisma/schema.prisma
+@@ -174,6 +174,7 @@ model Link {
+   createdAt          DateTime  @default(now())
+   updatedAt          DateTime  @updatedAt
+   enableNotification Boolean?  @default(true) // Optional give user a option to pause/resume the notifications
++  enableFeedback     Boolean?  @default(true) // Optional give user a option to enable the feedback toolbar
+ 
+   @@unique([domainSlug, slug])
+   @@index([documentId])

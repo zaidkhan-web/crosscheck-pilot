@@ -1,0 +1,16 @@
+# cloned projects and checkouts (large, other people's code)
+repos/
+work/
+
+# raw model answers, per-answer check output and logs
+results/runs/
+results/excluded_models/
+results/verify/
+results/*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# secrets: API keys are passed as environment variables, never saved
+.env

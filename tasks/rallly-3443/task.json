@@ -1,0 +1,46 @@
+{
+  "id": "rallly-3443",
+  "repo": "rallly",
+  "pr": "3443",
+  "base": "4d573157b3bf1d52463d968908d706a57aab43c0",
+  "ref": "c90ad1a3caf6ff66a637d6b93b2085f34698763e",
+  "date": "2026-10-04",
+  "request": "✨ Add Webex as a conferencing provider",
+  "request_source": "commits",
+  "files": [
+    "apps/landing/src/app/[locale]/(main)/privacy-policy/page.tsx",
+    "apps/web/src/app/api/integrations/[...connection]/route.ts",
+    "apps/web/src/app/api/v1/schemas.ts",
+    "apps/web/src/features/conferencing/components/conferencing-field.tsx",
+    "apps/web/src/features/conferencing/components/conferencing-provider-icon.tsx",
+    "apps/web/src/lib/oauth/oauth2.ts",
+    "apps/web/src/lib/oauth/providers/webex.ts",
+    "apps/web/src/trpc/routers/polls.ts",
+    "packages/database/prisma/models/poll.prisma",
+    "packages/emails/src/components/event-details.tsx"
+  ],
+  "new_files": [
+    "apps/web/src/lib/oauth/providers/webex.ts"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "ui": [
+      "apps/landing/src/app/[locale]/(main)/privacy-policy/page.tsx",
+      "apps/web/src/features/conferencing/components/conferencing-field.tsx",
+      "apps/web/src/features/conferencing/components/conferencing-provider-icon.tsx",
+      "packages/emails/src/components/event-details.tsx"
+    ],
+    "api": [
+      "apps/web/src/app/api/integrations/[...connection]/route.ts",
+      "apps/web/src/app/api/v1/schemas.ts",
+      "apps/web/src/trpc/routers/polls.ts"
+    ],
+    "shared": [
+      "apps/web/src/lib/oauth/oauth2.ts",
+      "apps/web/src/lib/oauth/providers/webex.ts"
+    ],
+    "schema": [
+      "packages/database/prisma/models/poll.prisma"
+    ]
+  }
+}

@@ -1,0 +1,267 @@
+diff --git a/apps/web/src/features/poll/components/finalize-poll-dialog.tsx b/apps/web/src/features/poll/components/finalize-poll-dialog.tsx
+index 5ac44dbe..5b8b1590 100644
+--- a/apps/web/src/features/poll/components/finalize-poll-dialog.tsx
++++ b/apps/web/src/features/poll/components/finalize-poll-dialog.tsx
+@@ -40,6 +40,7 @@ import { VOTE_TYPES } from "@/features/poll/constants";
+ import type { PollParticipant } from "@/features/poll/types";
+ import type { OptionVotes } from "@/features/poll/utils";
+ import { rankOptionsByPopularity } from "@/features/poll/utils";
++import { ReviewRequestCard } from "@/features/review-request/components/review-request-card";
+ import {
+   EventDate,
+   EventTimeRange,
+@@ -574,9 +575,11 @@ function FinalizeWizard({ onClose }: { onClose: () => void }) {
+     () => new Set(participants.filter((p) => p.email).map((p) => p.id)),
+   );
+   const option = options.find((o) => o.id === optionId);
++  const [askForReview, setAskForReview] = React.useState(false);
+ 
+   const finalize = trpc.polls.book.useMutation({
+-    onSuccess: () => {
++    onSuccess: (data) => {
++      setAskForReview(data?.askForReview ?? false);
+       setStep("done");
+       // The page behind the dialog picks up the scheduled status.
+       router.refresh();
+@@ -633,19 +636,11 @@ function FinalizeWizard({ onClose }: { onClose: () => void }) {
+               <Trans i18nKey="finalizeSuccessTitle" defaults="Date scheduled" />
+             </DialogTitle>
+             <DialogDescription>
+-              <Trans
+-                i18nKey="finalizeSuccessDate"
+-                defaults="Your event is booked for <date></date>."
+-                components={{ date: <PickedDateText option={option} /> }}
+-              />{" "}
+-              <Trans
+-                i18nKey="finalizeSuccessNotified"
+-                defaults="{count, plural, =0 {No participants were notified.} one {# participant will be notified.} other {# participants will be notified.}}"
+-                values={{ count: notifyIds.size }}
+-              />
++              <PickedDateText option={option} />
+             </DialogDescription>
+           </DialogHeader>
+         </div>
++        {askForReview ? <ReviewRequestCard /> : null}
+         <Button className="w-full" onClick={onClose}>
+           <Trans i18nKey="backToPoll" defaults="Back to poll" />
+         </Button>
+diff --git a/apps/web/src/features/review-request/components/review-request-card.tsx b/apps/web/src/features/review-request/components/review-request-card.tsx
+new file mode 100644
+index 00000000..ef0cad6d
+--- /dev/null
++++ b/apps/web/src/features/review-request/components/review-request-card.tsx
+@@ -0,0 +1,88 @@
++"use client";
++
++import { posthog } from "@rallly/posthog/client";
++import { Button } from "@rallly/ui/button";
++import { XIcon } from "lucide-react";
++import Image from "next/image";
++import React from "react";
++import { Trans, useTranslation } from "@/i18n/client";
++import { reviewRequestUrl } from "../constants";
++
++/**
++ * Asks the user for a G2 review as a short note signed by the founder. The
++ * server decides eligibility and records the ask, so this renders only when
++ * it should and only once per user.
++ */
++export function ReviewRequestCard() {
++  const { t } = useTranslation();
++  const [dismissed, setDismissed] = React.useState(false);
++
++  if (dismissed) {
++    return null;
++  }
++
++  return (
++    <div className="relative flex flex-col gap-4 rounded-lg border bg-gray-50 p-5 text-left text-sm dark:bg-gray-700/50">
++      <Button
++        size="icon-sm"
++        variant="ghost"
++        className="absolute top-2 right-2"
++        aria-label={t("reviewRequestClose", { defaultValue: "Dismiss" })}
++        onClick={() => {
++          posthog?.capture("review_request:dismiss_click", {
++            channel: "in_app",
++            destination: "g2",
++          });
++          setDismissed(true);
++        }}
++      >
++        <XIcon />
++      </Button>
++      <p className="text-pretty pr-6">
++        <Trans
++          i18nKey="reviewRequestMessage"
++          defaults="If Rallly saved you some back-and-forth, would you leave a quick review on G2? It helps others find us."
++        />
++      </p>
++      <Button
++        className="w-full"
++        variant="primary"
++        nativeButton={false}
++        render={
++          <a
++            href={reviewRequestUrl}
++            target="_blank"
++            rel="noopener noreferrer"
++          />
++        }
++        onClick={() => {
++          posthog?.capture("review_request:cta_click", {
++            channel: "in_app",
++            destination: "g2",
++          });
++          setDismissed(true);
++        }}
++      >
++        <Trans i18nKey="reviewRequestCta" defaults="Write a review" />
++      </Button>
++      <div className="flex items-center gap-3">
++        <Image
++          src="/static/luke.webp"
++          alt="Luke Vella"
++          width={40}
++          height={40}
++          className="size-10 rounded-full object-cover"
++        />
++        <div className="flex flex-col">
++          <span className="font-medium">Luke Vella</span>
++          <span className="text-muted-foreground text-xs">
++            <Trans
++              i18nKey="reviewRequestFounderRole"
++              defaults="Founder of Rallly"
++            />
++          </span>
++        </div>
++      </div>
++    </div>
++  );
++}
+diff --git a/apps/web/src/lib/feature-flags/config.ts b/apps/web/src/lib/feature-flags/config.ts
+index 05de63d8..6326c646 100644
+--- a/apps/web/src/lib/feature-flags/config.ts
++++ b/apps/web/src/lib/feature-flags/config.ts
+@@ -6,6 +6,7 @@ import { isConferencingEnabled } from "@/features/conferencing/constants";
+ import { isEventTypesEnabled } from "@/features/event-types/constants";
+ import { isFeedbackEnabled } from "@/features/feedback/constants";
+ import { isQuickCreateEnabled } from "@/features/quick-create/constants";
++import { isReviewRequestEnabled } from "@/features/review-request/constants";
+ import { isSelfHosted } from "@/lib/constants";
+ import type { FeatureFlagConfig } from "@/lib/feature-flags/types";
+ import { isStorageEnabled } from "@/lib/storage";
+@@ -46,4 +47,6 @@ export const featureFlagConfig: FeatureFlagConfig = {
+   // Cloud deploys continuously and is never behind a release; the check
+   // exists for operators who pull images.
+   updateCheck: isSelfHosted,
++  // Review sites list the cloud product; nobody to review it for self-hosted.
++  reviewRequests: isReviewRequestEnabled,
+ };
+diff --git a/apps/web/src/lib/feature-flags/types.ts b/apps/web/src/lib/feature-flags/types.ts
+index 361955f8..c0003715 100644
+--- a/apps/web/src/lib/feature-flags/types.ts
++++ b/apps/web/src/lib/feature-flags/types.ts
+@@ -14,6 +14,7 @@ export interface FeatureFlagConfig {
+   api: boolean;
+   webhooks: boolean;
+   updateCheck: boolean;
++  reviewRequests: boolean;
+ }
+ 
+ export type Feature = keyof FeatureFlagConfig;
+diff --git a/apps/web/src/trpc/routers/polls.ts b/apps/web/src/trpc/routers/polls.ts
+index d9ce2db4..2cf9f7b9 100644
+--- a/apps/web/src/trpc/routers/polls.ts
++++ b/apps/web/src/trpc/routers/polls.ts
+@@ -40,6 +40,7 @@ import {
+   getFinalizePlanGate,
+   summarizeNotifySelection,
+ } from "@/features/poll/utils";
++import { claimReviewRequest } from "@/features/review-request/mutations";
+ import { formatEventDateTime } from "@/features/scheduled-event/utils";
+ import { getActiveSpaceForUser } from "@/features/space/data";
+ import type { SpaceTier } from "@/features/space/schema";
+@@ -1472,6 +1473,13 @@ export const polls = router({
+             poll: poll.id,
+           },
+         });
++
++        const askForReview = await claimReviewRequest({
++          userId: ctx.user.id,
++          participantCount: poll.participants.length,
++        });
++
++        return { askForReview };
+       }
+     }),
+   reopen: privateProcedure
+diff --git a/packages/database/prisma/migrations/20261005120000_add_user_review_requested_at/migration.sql b/packages/database/prisma/migrations/20261005120000_add_user_review_requested_at/migration.sql
+new file mode 100644
+index 00000000..2217e46d
+--- /dev/null
++++ b/packages/database/prisma/migrations/20261005120000_add_user_review_requested_at/migration.sql
+@@ -0,0 +1,2 @@
++-- AlterTable
++ALTER TABLE "users" ADD COLUMN "review_requested_at" TIMESTAMP(3);
+diff --git a/packages/database/prisma/models/user.prisma b/packages/database/prisma/models/user.prisma
+index 5b12e560..1135ed93 100644
+--- a/packages/database/prisma/models/user.prisma
++++ b/packages/database/prisma/models/user.prisma
+@@ -37,31 +37,34 @@ enum UserRole {
+ }
+ 
+ model User {
+-  id              String      @id @default(cuid())
+-  name            String
+-  email           String      @unique @db.Citext
+-  emailVerified   Boolean?    @map("email_verified")
+-  image           String?
+-  timeZone        String?     @map("time_zone")
+-  weekStart       Int?        @map("week_start")
+-  timeFormat      TimeFormat? @map("time_format")
+-  locale          String?
+-  createdAt       DateTime    @default(now()) @map("created_at")
+-  updatedAt       DateTime?   @updatedAt @map("updated_at")
+-  customerId      String?     @map("customer_id")
+-  banned          Boolean     @default(false)
+-  bannedAt        DateTime?   @map("banned_at")
+-  banReason       String?     @map("ban_reason")
+-  banExpires      DateTime?   @map("ban_expires")
+-  role            UserRole    @default(user)
+-  lastLoginMethod String?     @map("last_login_method")
+-  isAnonymous     Boolean     @default(false) @map("anonymous")
+-  lastSeenAt      DateTime    @default(now()) @map("last_seen_at")
+-  deletedAt       DateTime?   @map("deleted_at")
++  id                String      @id @default(cuid())
++  name              String
++  email             String      @unique @db.Citext
++  emailVerified     Boolean?    @map("email_verified")
++  image             String?
++  timeZone          String?     @map("time_zone")
++  weekStart         Int?        @map("week_start")
++  timeFormat        TimeFormat? @map("time_format")
++  locale            String?
++  createdAt         DateTime    @default(now()) @map("created_at")
++  updatedAt         DateTime?   @updatedAt @map("updated_at")
++  customerId        String?     @map("customer_id")
++  banned            Boolean     @default(false)
++  bannedAt          DateTime?   @map("banned_at")
++  banReason         String?     @map("ban_reason")
++  banExpires        DateTime?   @map("ban_expires")
++  role              UserRole    @default(user)
++  lastLoginMethod   String?     @map("last_login_method")
++  isAnonymous       Boolean     @default(false) @map("anonymous")
++  lastSeenAt        DateTime    @default(now()) @map("last_seen_at")
++  deletedAt         DateTime?   @map("deleted_at")
+   // Self-declared role, optional. Free-form string rather than an enum so
+   // the taxonomy can change without a migration; validation lives in
+   // features/user/schema.ts.
+-  jobTitle        String?     @map("job_title")
++  jobTitle          String?     @map("job_title")
++  // When the user was asked in-app for a review on a third-party site. The
++  // ask shows once per user, so a set value means never ask again.
++  reviewRequestedAt DateTime?   @map("review_requested_at")
+ 
+   comments                Comment[]
+   polls                   Poll[]

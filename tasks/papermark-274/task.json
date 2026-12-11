@@ -1,0 +1,38 @@
+{
+  "id": "papermark-274",
+  "repo": "papermark",
+  "pr": "274",
+  "base": "4fb9bf7f9087c8bedb14ccc49472c120046b4079",
+  "ref": "e048bc739b77627f738a7f17a70e47cc66e74a64",
+  "date": "2024-02-17",
+  "request": "fix: improve links on page visual\nclickable links",
+  "request_source": "commits",
+  "files": [
+    "components/view/PagesViewer.tsx",
+    "components/view/document-view.tsx",
+    "components/view/nav.tsx",
+    "pages/api/mupdf/convert-page.ts",
+    "pages/api/views.ts",
+    "prisma/migrations/20240205170242_embedded_links/migration.sql",
+    "prisma/schema.prisma"
+  ],
+  "new_files": [
+    "prisma/migrations/20240205170242_embedded_links/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "ui": [
+      "components/view/PagesViewer.tsx",
+      "components/view/document-view.tsx",
+      "components/view/nav.tsx"
+    ],
+    "api": [
+      "pages/api/mupdf/convert-page.ts",
+      "pages/api/views.ts"
+    ],
+    "schema": [
+      "prisma/migrations/20240205170242_embedded_links/migration.sql",
+      "prisma/schema.prisma"
+    ]
+  }
+}

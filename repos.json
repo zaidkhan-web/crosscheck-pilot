@@ -1,0 +1,38 @@
+{
+  "_comment": "Repositories for the pilot. 'install' and 'checks' run inside a checkout during verification (python -m pilot.verify). Install uses --ignore-scripts, so Prisma client generation is done explicitly as the first check.",
+  "repos": [
+    {
+      "name": "papermark",
+      "url": "https://github.com/mfts/papermark.git",
+      "github": "mfts/papermark",
+      "since": "2023-06-01",
+      "install": "npm ci --ignore-scripts --no-audit --no-fund",
+      "checks": {
+        "prisma": "npx prisma generate",
+        "tsc": "npx tsc --noEmit -p ."
+      }
+    },
+    {
+      "name": "rallly",
+      "url": "https://github.com/lukevella/rallly.git",
+      "github": "lukevella/rallly",
+      "since": "2023-01-01",
+      "install": "npx --yes pnpm install --ignore-scripts --config.engine-strict=false",
+      "checks": {
+        "prisma": "npx --yes pnpm --config.engine-strict=false --filter @rallly/database exec prisma generate",
+        "tsc": "npx --yes pnpm --config.engine-strict=false --filter @rallly/web exec tsc --noEmit"
+      }
+    },
+    {
+      "name": "umami",
+      "url": "https://github.com/umami-software/umami.git",
+      "github": "umami-software/umami",
+      "since": "2023-01-01",
+      "install": "npx --yes pnpm install --ignore-scripts --config.engine-strict=false",
+      "checks": {
+        "prisma": "npx --yes pnpm exec prisma generate",
+        "tsc": "npx --yes pnpm exec tsc --noEmit -p ."
+      }
+    }
+  ]
+}

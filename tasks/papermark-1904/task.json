@@ -1,0 +1,42 @@
+{
+  "id": "papermark-1904",
+  "repo": "papermark",
+  "pr": "1904",
+  "base": "7e94ee098959fb449f4dacccb4904d9d7df9510a",
+  "ref": "d5b0962d1d4399ffc62f3b177a410b800b7b03e1",
+  "date": "2025-10-17",
+  "request": "feat: Add showBanner option to link presets",
+  "request_source": "commits",
+  "files": [
+    "components/links/link-sheet/index.tsx",
+    "ee/features/permissions/components/dataroom-link-sheet.tsx",
+    "lib/zod/schemas/presets.ts",
+    "pages/api/webhooks/services/[...path]/index.ts",
+    "pages/settings/presets/[id].tsx",
+    "pages/settings/presets/new.tsx",
+    "prisma/migrations/20251017000000_add_show_banner_to_presets/migration.sql",
+    "prisma/schema/link.prisma"
+  ],
+  "new_files": [
+    "prisma/migrations/20251017000000_add_show_banner_to_presets/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "ui": [
+      "components/links/link-sheet/index.tsx",
+      "ee/features/permissions/components/dataroom-link-sheet.tsx",
+      "pages/settings/presets/[id].tsx",
+      "pages/settings/presets/new.tsx"
+    ],
+    "shared": [
+      "lib/zod/schemas/presets.ts"
+    ],
+    "api": [
+      "pages/api/webhooks/services/[...path]/index.ts"
+    ],
+    "schema": [
+      "prisma/migrations/20251017000000_add_show_banner_to_presets/migration.sql",
+      "prisma/schema/link.prisma"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "papermark-246",
+  "repo": "papermark",
+  "pr": "246",
+  "base": "57ba741a2b0599610511f9e4fad1860c0cd08299",
+  "ref": "c6abadf1715f50d7d94ad2db9ba77f07ac928a99",
+  "date": "2024-01-11",
+  "request": "feat: enable feedback per link",
+  "request_source": "commits",
+  "files": [
+    "components/links/link-sheet/feedback-section.tsx",
+    "components/links/link-sheet/index.tsx",
+    "components/links/links-table.tsx",
+    "components/view/PagesViewer.tsx",
+    "components/view/document-view.tsx",
+    "pages/api/links/[id]/index.ts",
+    "pages/api/links/index.ts",
+    "prisma/migrations/20240110233134_add_disable_feedback/migration.sql",
+    "prisma/schema.prisma"
+  ],
+  "new_files": [
+    "components/links/link-sheet/feedback-section.tsx",
+    "prisma/migrations/20240110233134_add_disable_feedback/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "ui": [
+      "components/links/link-sheet/feedback-section.tsx",
+      "components/links/link-sheet/index.tsx",
+      "components/links/links-table.tsx",
+      "components/view/PagesViewer.tsx",
+      "components/view/document-view.tsx"
+    ],
+    "api": [
+      "pages/api/links/[id]/index.ts",
+      "pages/api/links/index.ts"
+    ],
+    "schema": [
+      "prisma/migrations/20240110233134_add_disable_feedback/migration.sql",
+      "prisma/schema.prisma"
+    ]
+  }
+}

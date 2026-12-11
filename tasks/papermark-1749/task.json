@@ -1,0 +1,46 @@
+{
+  "id": "papermark-1749",
+  "repo": "papermark",
+  "pr": "1749",
+  "base": "4a7605380c0b18388e66537efb5454f60c1f4d65",
+  "ref": "eea860d1fc0d6127af19bacfb57f403755ea8c7f",
+  "date": "2025-07-11",
+  "request": "feat: upgrade ignore domains schema\nfeat: Added a global list of domains to ignore notification",
+  "request_source": "commits",
+  "files": [
+    "components/links/link-sheet/allow-list-section.tsx",
+    "components/links/link-sheet/deny-list-section.tsx",
+    "components/settings/ignored-domains-form.tsx",
+    "lib/utils.ts",
+    "pages/api/jobs/send-notification.ts",
+    "pages/api/teams/[teamId]/ignored-domains.ts",
+    "pages/settings/general.tsx",
+    "prisma/migrations/20250711000000_add_ignored_domains_to_team/migration.sql",
+    "prisma/schema/schema.prisma"
+  ],
+  "new_files": [
+    "components/settings/ignored-domains-form.tsx",
+    "pages/api/teams/[teamId]/ignored-domains.ts",
+    "prisma/migrations/20250711000000_add_ignored_domains_to_team/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "ui": [
+      "components/links/link-sheet/allow-list-section.tsx",
+      "components/links/link-sheet/deny-list-section.tsx",
+      "components/settings/ignored-domains-form.tsx",
+      "pages/settings/general.tsx"
+    ],
+    "shared": [
+      "lib/utils.ts"
+    ],
+    "api": [
+      "pages/api/jobs/send-notification.ts",
+      "pages/api/teams/[teamId]/ignored-domains.ts"
+    ],
+    "schema": [
+      "prisma/migrations/20250711000000_add_ignored_domains_to_team/migration.sql",
+      "prisma/schema/schema.prisma"
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "papermark-1893",
+  "repo": "papermark",
+  "pr": "1893",
+  "base": "390e1657bd1c29c0c25109928306c2c0366a574f",
+  "ref": "e063821f80799b5a22b9f599da2f55219d28d6b6",
+  "date": "2025-10-07",
+  "request": "feat: remove branding settings and debounce items\nfeat: Add branding settings and welcome message",
+  "request_source": "commits",
+  "files": [
+    "lib/api/links/link-data.ts",
+    "pages/api/teams/[teamId]/branding.ts",
+    "pages/branding.tsx",
+    "pages/datarooms/[id]/branding/index.tsx",
+    "prisma/migrations/20251007000000_add_welcome_message_to_brand/migration.sql",
+    "prisma/schema/schema.prisma"
+  ],
+  "new_files": [
+    "prisma/migrations/20251007000000_add_welcome_message_to_brand/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "api": [
+      "lib/api/links/link-data.ts",
+      "pages/api/teams/[teamId]/branding.ts"
+    ],
+    "ui": [
+      "pages/branding.tsx",
+      "pages/datarooms/[id]/branding/index.tsx"
+    ],
+    "schema": [
+      "prisma/migrations/20251007000000_add_welcome_message_to_brand/migration.sql",
+      "prisma/schema/schema.prisma"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "rallly-2268",
+  "repo": "rallly",
+  "pr": "2268",
+  "base": "902af0b4aa64e28e477dedb3807f91a4be22d09c",
+  "ref": "9a1c55f038dca5cc0e57ac39b9332311b316c2f5",
+  "date": "2026-03-09",
+  "request": "✨ Add per-poll notification muting",
+  "request_source": "commits",
+  "files": [
+    "apps/web/src/components/layouts/poll-layout.tsx",
+    "apps/web/src/components/poll/notification-toggle.tsx",
+    "apps/web/src/trpc/routers/polls.ts",
+    "packages/database/prisma/migrations/20260309174403_add_poll_muted_drop_watchers/migration.sql",
+    "packages/database/prisma/models/poll.prisma",
+    "packages/database/prisma/models/user.prisma"
+  ],
+  "new_files": [
+    "apps/web/src/components/poll/notification-toggle.tsx",
+    "packages/database/prisma/migrations/20260309174403_add_poll_muted_drop_watchers/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "ui": [
+      "apps/web/src/components/layouts/poll-layout.tsx",
+      "apps/web/src/components/poll/notification-toggle.tsx"
+    ],
+    "api": [
+      "apps/web/src/trpc/routers/polls.ts"
+    ],
+    "schema": [
+      "packages/database/prisma/migrations/20260309174403_add_poll_muted_drop_watchers/migration.sql",
+      "packages/database/prisma/models/poll.prisma",
+      "packages/database/prisma/models/user.prisma"
+    ]
+  }
+}

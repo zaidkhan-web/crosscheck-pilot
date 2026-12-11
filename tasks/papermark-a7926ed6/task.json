@@ -1,0 +1,40 @@
+{
+  "id": "papermark-a7926ed6",
+  "repo": "papermark",
+  "pr": "",
+  "base": "a20f62cbe0e073d1d3b1e5c3feb1fa30b98c4068",
+  "ref": "a7926ed697cf778522b32e7984e120879dba5378",
+  "date": "2026-08-05",
+  "request": "Add custom privacy policy URL feature for teams on custom domains",
+  "request_source": "commits",
+  "files": [
+    "components/view/access-form/index.tsx",
+    "lib/api/links/link-data.ts",
+    "lib/featureFlags/index.ts",
+    "pages/api/teams/[teamId]/branding.ts",
+    "pages/branding.tsx",
+    "prisma/migrations/20260802000000_add_brand_privacy_policy_url/migration.sql",
+    "prisma/schema/schema.prisma"
+  ],
+  "new_files": [
+    "prisma/migrations/20260802000000_add_brand_privacy_policy_url/migration.sql"
+  ],
+  "deleted_files": [],
+  "layers": {
+    "ui": [
+      "components/view/access-form/index.tsx",
+      "pages/branding.tsx"
+    ],
+    "api": [
+      "lib/api/links/link-data.ts",
+      "pages/api/teams/[teamId]/branding.ts"
+    ],
+    "shared": [
+      "lib/featureFlags/index.ts"
+    ],
+    "schema": [
+      "prisma/migrations/20260802000000_add_brand_privacy_policy_url/migration.sql",
+      "prisma/schema/schema.prisma"
+    ]
+  }
+}

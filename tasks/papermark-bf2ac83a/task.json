@@ -1,0 +1,47 @@
+{
+  "id": "papermark-bf2ac83a",
+  "repo": "papermark",
+  "pr": "",
+  "base": "f7a90495a1c2944737f76ed0605450e9e2af532a",
+  "ref": "bf2ac83a907d12a3fc9aac6981bce18bfd33b272",
+  "date": "2026-05-05",
+  "request": "feat: extend trial option 8581",
+  "request_source": "commits",
+  "files": [
+    "components/layouts/trial-banner.tsx",
+    "lib/swr/use-billing.ts",
+    "lib/trigger/send-scheduled-email.ts",
+    "lib/trigger/send-upgrade-checkin-email.ts",
+    "pages/api/teams/[teamId]/billing/plan.ts",
+    "pages/api/teams/[teamId]/datarooms/trial.ts",
+    "pages/datarooms/index.tsx",
+    "prisma/migrations/20260505100000_add_trial_overrides_to_team/migration.sql",
+    "prisma/schema/team.prisma"
+  ],
+  "new_files": [
+    "lib/trigger/send-upgrade-checkin-email.ts",
+    "prisma/migrations/20260505100000_add_trial_overrides_to_team/migration.sql"
+  ],
+  "deleted_files": [
+    "lib/trigger/send-scheduled-email.ts"
+  ],
+  "layers": {
+    "ui": [
+      "components/layouts/trial-banner.tsx",
+      "pages/datarooms/index.tsx"
+    ],
+    "shared": [
+      "lib/swr/use-billing.ts",
+      "lib/trigger/send-scheduled-email.ts",
+      "lib/trigger/send-upgrade-checkin-email.ts"
+    ],
+    "api": [
+      "pages/api/teams/[teamId]/billing/plan.ts",
+      "pages/api/teams/[teamId]/datarooms/trial.ts"
+    ],
+    "schema": [
+      "prisma/migrations/20260505100000_add_trial_overrides_to_team/migration.sql",
+      "prisma/schema/team.prisma"
+    ]
+  }
+}
